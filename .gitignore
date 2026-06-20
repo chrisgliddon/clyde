@@ -4,6 +4,9 @@
 *.db-shm
 *.db-wal
 .DS_Store
+.venv*/
+__pycache__/
+*.pyc
 docs/public/
 docs/resources/
 docs/.hugo_build.lock

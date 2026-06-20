@@ -1,0 +1,27 @@
+# clyde-worker — Celery worker with the ROM toolchain baked in.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DJANGO_SETTINGS_MODULE=clyde.settings
+
+WORKDIR /app
+
+# Base OS tooling. The native romhacking binaries (asar, superfamiconv, flips,
+# Ghidra+PyGhidra) are installed by tools/install-romtoolchain.sh so the image
+# still builds when the optional toolchain is skipped during early bring-up.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+# Optional: bake the native toolchain. Enable with --build-arg INSTALL_TOOLCHAIN=1.
+ARG INSTALL_TOOLCHAIN=0
+RUN if [ "$INSTALL_TOOLCHAIN" = "1" ]; then sh tools/install-romtoolchain.sh; fi
+
+CMD ["celery", "-A", "clyde", "worker", "--loglevel=info", "--concurrency=2"]
