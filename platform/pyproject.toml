@@ -1,0 +1,51 @@
+[project]
+name = "clyde-platform"
+version = "0.1.0"
+description = "Clyde — self-hosted SFC/SNES game-translation platform (Django + Celery + Weblate integration)."
+requires-python = ">=3.11"
+dependencies = [
+    "Django>=5.1,<5.2",
+    "celery>=5.4,<6",
+    "redis>=5.0",
+    "dj-database-url>=2.2",
+    "psycopg[binary]>=3.2",
+    "django-htmx>=1.19",
+    "whitenoise>=6.7",
+    "gunicorn>=23.0",
+    "requests>=2.32",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pytest>=8.3",
+    "pytest-django>=4.9",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "DJ"]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"apps/*/models.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+# Django code is exercised by pytest-django; mypy focuses on the pure-Python
+# ROM logic where static guarantees matter most.
+files = ["romtools"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "clyde.settings"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q"
