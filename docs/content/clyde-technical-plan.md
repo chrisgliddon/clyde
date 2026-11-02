@@ -60,13 +60,15 @@ checksum, flips, validation. **Manual (off-platform):** dynamic RE in Mesen 2 /
 bsnes-plus; outputs committed back as reproducible inputs.
 
 ## 8. Repo & branching
-`dev` (active; CI = lint+tests) → `staging` (full-stack deploy; end-to-end
-round-trip tests on fixtures) → `production` (protected; merge triggers GitHub
-Actions deploy). Per-game string repos are separate from the app monorepo.
+`dev` (active integration; **no CI/CD** — a free zone) → `staging` (CI gate +
+full-stack deploy; end-to-end round-trip tests on fixtures) → `production`
+(protected; merge triggers GitHub Actions deploy). Per-game string repos are
+separate from the app monorepo.
 See [CONTRIBUTING.md](https://github.com/chrisgliddon/clyde/blob/main/CONTRIBUTING.md).
 
 ## 9. CI/CD (GitHub Actions + Railway)
-- All branches: `ruff`/format, `mypy`, `pytest` incl. round-trip fixture test.
+- GitHub Actions run only on `staging`/`production` and PRs targeting them:
+  `ruff`/format, `mypy`, `pytest` incl. round-trip fixture test. `dev` has none.
 - Worker image built with full toolchain.
 - `staging` / `production` merge → Actions authenticates with `RAILWAY_TOKEN` →
   `railway up` per service → migrate → smoke test. Railway native auto-deploy

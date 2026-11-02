@@ -1,11 +1,13 @@
 name: CI
 
-# Lint + tests on every branch and PR (plan §9). Deploys live in
-# deploy-staging.yml / deploy-production.yml and never run here.
+# Lint + tests. GitHub Actions run only on staging/production and on PRs
+# targeting them (plan §8, §9). `dev` is a deliberately CI/CD-free integration
+# zone; the quality gate runs when promoting dev -> staging.
 on:
   push:
-    branches: ["**"]
+    branches: [staging, production]
   pull_request:
+    branches: [staging, production]
 
 concurrency:
   group: ci-${{ github.ref }}
